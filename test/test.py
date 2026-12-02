@@ -14,6 +14,14 @@ SEG = {
 }
 
 
+# Settle time after a clock edge before sampling.
+# RTL simulation has zero-delay combinational logic, but the gate-level netlist
+# is compiled with -DUNIT_DELAY=#1, so clock-to-Q plus the 7-segment decode
+# chain needs more than 1 ns to settle. 20 ns is still well inside the 100 ns
+# clock period.
+SETTLE_NS = 20
+
+
 def expect(count):
     """uo_out value expected for a given counter value."""
     return SEG[count & 0xF] & 0x7F  # uo_out[7] must stay 0
@@ -21,7 +29,7 @@ def expect(count):
 
 async def step(dut, cycles=1):
     await ClockCycles(dut.clk, cycles)
-    await Timer(1, unit="ns")
+    await Timer(SETTLE_NS, unit="ns")
 
 
 async def check(dut, count, tag):
